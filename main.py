@@ -1,6 +1,6 @@
 from services import (
-    menu, get_int, get_float, get_role, get_date, get_ratings,
-    now, avg_payout
+    menu, get_int, non_negative_float, get_role, get_date, get_ratings,
+    now, avg_payout, contact_digits
 )
 from models import Employee, Manager, Developer
 
@@ -32,12 +32,12 @@ def add_employee():
     role = get_role("Enter Role (developer/manager): ")
     join_date = get_date("Enter Joining Date (YYYY-MM-DD): ")
 
-    base = get_float("Enter Base Salary (monthly): ")
-    allow = get_float("Enter Allowances (monthly): ")
-    ded = get_float("Enter Deductions (monthly): ")
+    base = non_negative_float("Enter Base Salary (monthly): ")
+    allow =non_negative_float("Enter Allowances (monthly): ")
+    ded = non_negative_float("Enter Deductions (monthly): ")
 
     dept = input("Enter Department: ").strip()
-    contact = get_int("Enter Contact: ")
+    contact = contact_digits("Enter Contact: ")
 
     ratings = get_ratings()
 
@@ -64,40 +64,83 @@ def update_employee():
 
     emp_id = get_int("Enter Employee ID to update: ")
     emp = find_by_id(emp_id)
+
     if not emp:
         print("Employee not found.")
         return
 
-    print("Updating:", emp)
+    print("\nUpdating:", emp)
+    print("What do you want to update?")
+    print("1. Name")
+    print("2. Role")
+    print("3. Join Date")
+    print("4. Department")
+    print("5. Contact")
+    print("6. Salary Details (Base/Allowances/Deductions)")
+    print("7. Cancel")
 
-    name = input("Enter Name: ").strip()
-    role = get_role("Enter Role (developer/manager): ")
-    join_date = get_date("Enter Joining Date (YYYY-MM-DD): ")
+    choice = get_int("Enter option (1-7): ")
 
-    base = get_float("Enter Base Salary (monthly): ")
-    allow = get_float("Enter Allowances (monthly): ")
-    ded = get_float("Enter Deductions (monthly): ")
+    if choice == 1:
+        name = input("Enter new name: ").strip()
+        emp.update_profile(name=name)
+        print("Name updated.")
 
-    dept = input("Enter Department: ").strip()
-    contact = get_int("Enter Contact: ")
+    elif choice == 2:
+        role = get_role("Enter new role (developer/manager): ")
+        emp.update_profile(role=role)
 
-    emp.update_profile(
-        name=name,
-        role=role,
-        join_date=join_date,
-        base_salary_monthly=base,
-        allowances_monthly=allow,
-        deduction_monthly=ded,
-        department=dept,
-        contact=contact
-    )
+        # rebuild object type if role changed
+        idx_list = [i for i, e in enumerate(employees) if e.get("emp_id") == emp_id]
+        if idx_list:
+            employees[idx_list[0]] = build_employee(emp.profile, emp.ratings)
 
-    # role might change, so rebuild object type
-    idx_list = [i for i, e in enumerate(employees) if e.get("emp_id") == emp_id]
-    if idx_list:
-        employees[idx_list[0]] = build_employee(emp.profile, emp.ratings)
+        print("Role updated.")
 
-    print("Updated successfully.")
+    elif choice == 3:
+        jd = get_date("Enter new joining date (YYYY-MM-DD): ")
+        emp.update_profile(join_date=jd)
+        print("Joining date updated.")
+
+    elif choice == 4:
+        dept = input("Enter new department: ").strip()
+        emp.update_profile(department=dept)
+        print("Department updated.")
+
+    elif choice == 5:
+        contact = contact_digits("Enter new contact number: ")
+        emp.update_profile(contact=contact)
+        print("Contact updated.")
+
+    elif choice == 6:
+        print("\nSalary Update Menu")
+        print("1. Base Salary")
+        print("2. Allowances")
+        print("3. Deductions")
+        print("4. Cancel")
+
+        ch2 = get_int("Enter option (1-4): ")
+
+        if ch2 == 1:
+            base = non_negative_float("Enter new base salary (monthly): ")
+            emp.update_profile(base_salary_monthly=base)
+            print("Base salary updated.")
+
+        elif ch2 == 2:
+            allow = non_negative_float("Enter new allowances (monthly): ")
+            emp.update_profile(allowances_monthly=allow)
+            print("Allowances updated.")
+
+        elif ch2 == 3:
+            ded = non_negative_float("Enter new deductions (monthly): ")
+            emp.update_profile(deduction_monthly=ded)
+            print("Deductions updated.")
+
+        else:
+            print("Cancelled salary update.")
+
+    else:
+        print("Update cancelled.")
 
 
 def delete_employee():

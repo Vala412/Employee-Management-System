@@ -119,3 +119,25 @@ def avg_payout(employees):
         for e in employees
     ]
     return round2(sum(gross_list) / len(gross_list))
+    
+def contact_digits(msg):
+    while True:
+        s = input(msg).strip()
+        # only digits + exactly 10
+        if s.isdigit() and len(s) == 10:
+            return int(s)
+        print("Contact must be exactly 10 digits (numbers only).")
+
+
+def non_negative_float(msg):
+    while True:
+        x = input(msg).strip()
+        try:
+            val = float(x)
+            if val < 0:
+                print("Value can't be negative.")
+                continue
+            return val
+        except ValueError:
+            print("Enter a valid number.")
+
